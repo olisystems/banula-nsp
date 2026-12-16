@@ -1,0 +1,27 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: banula-navigation-service-transit-prod
+  namespace: argocd
+  labels:
+    repo: banula-nsp
+    env: transit-prod
+spec:
+  project: banula
+  source:
+    repoURL: https://github.com/olisystems/banula-nsp.git
+    targetRevision: v1.8.0
+    path: infra/helm
+    helm:
+      parameters:
+        - name: oli-app.image.tag
+          value: "v1.8.0"
+      valueFiles:
+        - values.yaml
+        - values.prod.yaml
+  destination:
+    name: move-prod-cluster
+    namespace: transit-prod
+  syncPolicy:
+    syncOptions:
+      - CreateNamespace=true
